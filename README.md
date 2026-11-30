@@ -14,7 +14,7 @@ The first **non-root FOSS call recorder app for Android 11+**! ShizuCallRecorder
 > **Official Resources:** [Troubleshooting Guide](https://kitsumed.github.io/ShizuCallRecorder/troubleshooting) | [Project Creation History](https://kitsumed.github.io/ShizuCallRecorder/introduction)
 
 
-**This app main focus are Cellular/VoLTE calls, however, we do attempt to support Wifi-Calling and VoIP when possible**. Third-party app support ***is not guaranteed***, they may work provided they use Android Telecom.
+**This app main focus are Cellular/VoLTE calls, however, we do attempt to support Wifi-Calling and VoIP when possible**. Third-party app support ***is not guaranteed***, they may work provided they are detected by the selected call detection method. Any app that uses Android Telecom should generally work.
 
 ## Features
 
@@ -61,6 +61,9 @@ The first **non-root FOSS call recorder app for Android 11+**! ShizuCallRecorder
 **Please follow the installation and configuration instructions in the our [documentation](https://kitsumed.github.io/ShizuCallRecorder/configuration)** under **Installation & Configuration**. 
 
 You can download the latest version [here](https://github.com/kitsumed/ShizuCallRecorder/releases/latest).
+
+> [!WARNING]
+> **Beware of misleading and unsafe forks.** Because this app requires elevated permissions, unreviewed or AI-generated forks can pose serious security risks to your device, and many also violate our GPL license. Read our [Misleading & Unsafe Forks](https://kitsumed.github.io/ShizuCallRecorder/untrusted-and-misleading-forks) page to learn more.
 
 ## Contributing
 

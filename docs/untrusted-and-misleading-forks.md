@@ -18,8 +18,7 @@ Over the following 4 months, and ever since then, I have found several forks and
 In my observations, these forks typically come from unknown or small developer accounts with little to no visible activity or projects on GitHub, and they do the following:
 
 * **Poor Security Practices:** They generate features with AI without proper code review, skip basic security practices, do not attest or make immutable releases, and in some cases release unoptimized binary (big APK sizes due to R8 disabled).
-* **Blind Reliance on AI:** Some developers push code they do not appear to understand. We know this because they sometimes commit their AI-generated "planning" markdown files that contain false assumptions treated as fact in the LLM conclusions.
-* **Security Risks:** Because ShizuCallRecorder needs ADB to run code as the `shell` user, it run with **elevated permissions close to a root user**. This means that unreviewed code like those from vibe-coded forks carry **a bigger risk of compromising your device**.
+* **Blind Reliance on AI:** Some developers push code they do not appear to understand. We know this because they sometimes commit their AI-generated "planning" markdown files that contain false assumptions treated as fact in the LLM conclusions. Because ShizuCallRecorder needs ADB to run code as the `shell` user, it run with **elevated permissions close to a root user**. This means that unreviewed code like those from vibe-coded forks carry **a bigger risk of compromising your device**.
 * **License Violations & Misrepresentation:** Some forks also do the following:
   * **Stripping our GPL license** and **not crediting us** (despite explicit notice in our files that humans (and indirectly LLMs) need to keep / add attribution).
   * Playing with their words to **claim they built the app entirely from scratch** while asking for donations.
