@@ -41,6 +41,13 @@
     <!-- Required so Android OS accepts our InCallService, we will later get the permission with AppOps -->
     <uses-permission android:name="android.permission.MANAGE_ONGOING_CALLS" />
 
+    <!-- Optional: lets Telecom bind our InCallService for calls in another profile (e.g. a work profile).
+         Not granted by default; the user grants them through ADB/Shizuku:
+           pm grant <pkg> android.permission.INTERACT_ACROSS_USERS
+           appops set <pkg> INTERACT_ACROSS_PROFILES allow -->
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_PROFILES" />
+
     <application
         android:name=".ShizuApplication"
         android:allowBackup="true"
