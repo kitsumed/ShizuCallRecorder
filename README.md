@@ -84,8 +84,7 @@ The software is licensed under the [GNU General Public License, version 3 (GPL-3
  - This License does not grant any rights in the trademarks, service marks, or logos of any Contributor.
  - *As example, the name "`ShizuCallRecorder`" and `com.kitsumed.shizucallrecorder` are the property of the copyright holder **kitsumed***.
 
-> [!NOTE]
-> In the license additional terms, "package ID" is intended to represent Android `applicationId` (that's why we wrote **unique identifier** next to it), not plain-text mentions or `package` declarations in source code files.
+> **Note:** In the additional terms, "package ID" refers to the Android `applicationId` (**unique identifier**), not plain-text mentions or `package` declarations in code.
 
 I decided to use the **GPL-3.0** license, as no other open-source/FOSS call recording app for non-rooted devices on Android 11+ exists yet, and I want to ensure that any potential future alternatives derived from this project remain FOSS.
 
