@@ -19,7 +19,7 @@ object AppUrls {
     const val GITHUB_SPONSOR = "https://github.com/sponsors/kitsumed#:~:text=Select a tier"
 
     /** The GitHub Wiki page containing documentation and guides. */
-    const val GITHUB_WIKI = "https://github.com/kitsumed/ShizuCallRecorder/blob/main/docs/SUPPORT.md"
+    const val GITHUB_WIKI = "https://kitsumed.github.io/ShizuCallRecorder/SUPPORT"
 
     /** The URL to open when the user wants to report a bug or create a new issue. */
     const val GITHUB_NEW_ISSUE = "https://github.com/kitsumed/ShizuCallRecorder/issues/new/choose"
