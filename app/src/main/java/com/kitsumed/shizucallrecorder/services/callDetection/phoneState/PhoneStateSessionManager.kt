@@ -9,6 +9,7 @@
 package com.kitsumed.shizucallrecorder.services.callDetection.phoneState
 
 import android.content.Context
+import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import com.kitsumed.shizucallrecorder.data.AppPreferences
 import com.kitsumed.shizucallrecorder.data.call.CallDirection
@@ -16,6 +17,7 @@ import com.kitsumed.shizucallrecorder.data.call.RawCallData
 import com.kitsumed.shizucallrecorder.services.RecordingDecisionEngine
 import com.kitsumed.shizucallrecorder.services.recording.RecordingForegroundService
 import com.kitsumed.shizucallrecorder.system.audio.AudioModeResolver
+import com.kitsumed.shizucallrecorder.system.telephony.TelephonyStateResolver
 import com.kitsumed.shizucallrecorder.utils.AppLogger
 import com.kitsumed.shizucallrecorder.utils.PhoneNumberManager
 import kotlinx.coroutines.CoroutineScope
@@ -138,7 +140,7 @@ class PhoneStateSessionManager private constructor(context: Context) {
     private val preferences = AppPreferences(appContext)
 
     private val audioModeResolver = AudioModeResolver(appContext)
-
+    private val telephonyStateResolver = TelephonyStateResolver(appContext)
     private val temporaryCache = PhoneStateTemporaryCache(appContext)
 
     private val managerScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -152,8 +154,6 @@ class PhoneStateSessionManager private constructor(context: Context) {
     init {
         AppLogger.d( "PhoneStateSessionManager initialised")
     }
-
-    // Public API
 
     /**
      * Handles incoming telephony state changes to manage the recording session lifecycle.
@@ -185,9 +185,10 @@ class PhoneStateSessionManager private constructor(context: Context) {
             else -> return
         }
         // Normalize the phone number for consistent logging and processing, while also handling potential null or anonymous values from the raw OS stream.
-        val normalizedNumber = PhoneNumberManager.normalisePhoneNumber(phoneNumber ?: "")
+        val normalizedNumber = PhoneNumberManager.normalisePhoneNumber(phoneNumber.orEmpty())
+        val currentSimSlot = TelephonyStateResolver.getSubscriptionSimSlotIndex(telephonyStateResolver.getSubscriptionInfoForActiveCall())
 
-        AppLogger.i( "Received new phone state: $stateString (TelephonyManagerINT:$receivedCallState) | Number: ${normalizedNumber.ifEmpty { "ANONYMOUS/UNKNOWN" }}")
+        AppLogger.i( "Received new phone state: $stateString (TelephonyManagerINT:$receivedCallState) | Number: ${normalizedNumber.ifEmpty { "ANONYMOUS/UNKNOWN" }} | SIM Slot: $currentSimSlot")
 
         // 1. Handle IDLE (Stop, no longer in a call)
         if (receivedCallState == TelephonyManager.CALL_STATE_IDLE) {
@@ -205,7 +206,7 @@ class PhoneStateSessionManager private constructor(context: Context) {
         // Canceling the previous job for the verification window logic
         sessionJob?.cancel()
         sessionJob = managerScope.launch {
-            processSessionUpdate(receivedCallState, normalizedNumber)
+            processSessionUpdate(receivedCallState, normalizedNumber, currentSimSlot)
         }
     }
 
@@ -213,20 +214,20 @@ class PhoneStateSessionManager private constructor(context: Context) {
      * Processes the session update logic for RINGING and OFFHOOK states, including metadata parsing, session locking, and handling the verification window for anonymous numbers.
      * @param state The received telephony call state as an integer (e.g., [TelephonyManager.CALL_STATE_RINGING]).
      * @param normalizedNumber The normalized phone number associated with the call state change, which could an empty string if the original number was anonymous.
+     * @param simSlotIndex The SIM slot index associated with the call state change, or [SubscriptionManager.INVALID_SIM_SLOT_INDEX] if unavailable.
      */
-    private suspend fun processSessionUpdate(state: Int, normalizedNumber: String) {
+    private suspend fun processSessionUpdate(state: Int, normalizedNumber: String, simSlotIndex: Int) {
         // 1. Parse the metadata we received by the OS broadcast.
         val direction = CallDirection.fromCallStateOrNull(state)
 
         // 2. Previous metadata Restoration Logic (survive process death)
         // If the event is OFFHOOK, and we do not have any metadata in the session yet, it might be because the OS killed our process in the RINGING state,
         // this can happen when the user take too long to answer. It could also be the user making an outgoing call (directly goes to OFFHOOK).
-        // NOTE: This is prone to very specific race conditions, but we don't have any solutions. In the future I would like to get rid of this whole file and use hidden api to fetch direction and phone numbers with Shizuku.
         if (state == TelephonyManager.CALL_STATE_OFFHOOK && !session.isSessionActive) {
             val restoredDirection = temporaryCache.restore()
             if (restoredDirection != null) {
                 withContext(Dispatchers.Main) {
-                    session.currentMetadata = RawCallData(normalizedNumber, restoredDirection)
+                    session.currentMetadata = RawCallData(normalizedNumber, restoredDirection, simSlotIndex = simSlotIndex)
                 }
             }
         }
@@ -235,7 +236,7 @@ class PhoneStateSessionManager private constructor(context: Context) {
         if (direction != null) {
             withContext(Dispatchers.Main) {
                 // This is automatically locked after the first transition from IDLE. Only allow updating the phone number for the same direction.
-                session.currentMetadata = RawCallData(normalizedNumber, direction)
+                session.currentMetadata = RawCallData(normalizedNumber, direction, simSlotIndex = simSlotIndex)
             }
         }
 

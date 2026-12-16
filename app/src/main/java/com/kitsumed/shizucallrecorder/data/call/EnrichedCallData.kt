@@ -12,6 +12,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Parcelable
 import android.provider.ContactsContract
+import android.telephony.SubscriptionManager
 import com.kitsumed.shizucallrecorder.system.permissions.PermissionChecks
 import com.kitsumed.shizucallrecorder.utils.AppLogger
 import com.kitsumed.shizucallrecorder.utils.PhoneNumberManager
@@ -26,6 +27,8 @@ import kotlinx.parcelize.Parcelize
  * @param direction Whether the call is incoming or outgoing.
  * @param isCrossCountry Whether the call is cross-country.
  * @param callerName The caller/contact name associated with the phone number in the user contacts, then fallback to Telecom/CallerID name, if available.
+ * @param packageName An optional package name of the app associated with the call, if any.
+ * @param simSlotIndex An optional SIM slot index indicating which SIM card was used for the carrier call. Defaults to [SubscriptionManager.INVALID_SIM_SLOT_INDEX].
  * @param isCallAudioVoIpBased A boolean indicating whether the call audio is VoIP-based or not. This can be used to determine if special handling is needed for VoIP calls.
  */
 @Parcelize
@@ -36,6 +39,7 @@ data class EnrichedCallData(
     val isCrossCountry: Boolean = false,
     val callerName: String? = null,
     val packageName: String? = null,
+    val simSlotIndex: Int,
     val isCallAudioVoIpBased: Boolean = false
 ) : Parcelable {
 
@@ -66,6 +70,7 @@ data class EnrichedCallData(
                         isCrossCountry = true, // We should assume it's cross-country to be safe, since we don't know where its from.
                         callerName = base.osProvidedCallerName,
                         packageName = base.packageName,
+                        simSlotIndex = base.simSlotIndex,
                         isCallAudioVoIpBased = base.isCallAudioVoIpBased,
                     )
                 }
@@ -81,6 +86,7 @@ data class EnrichedCallData(
                         isCrossCountry = true, // If we can't parse the number, we should assume it's cross-country to be safe, since we don't know where it's from.
                         callerName = base.osProvidedCallerName,
                         packageName = base.packageName,
+                        simSlotIndex = base.simSlotIndex,
                         isCallAudioVoIpBased = base.isCallAudioVoIpBased,
                     )
                 }
@@ -107,6 +113,7 @@ data class EnrichedCallData(
                     isCrossCountry = crossCountry,
                     callerName = callerName,
                     packageName = base.packageName,
+                    simSlotIndex = base.simSlotIndex,
                     isCallAudioVoIpBased = base.isCallAudioVoIpBased,
                 )
             }

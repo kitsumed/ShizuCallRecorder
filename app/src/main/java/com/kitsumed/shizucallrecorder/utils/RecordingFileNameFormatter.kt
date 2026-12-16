@@ -36,18 +36,19 @@ object RecordingFileNameFormatter {
      * @param supportedModes The set of CallDetectionModes in which this placeholder can be used/may be expected to work.
      */
     enum class FileNamePlaceholder(val tag: String, @param:StringRes val descriptionResId: Int, val supportedModes: Set<CallDetectionMode>)  {
-        DATE("{date}", R.string.placeholder_date_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService)),
-        DATE_YEAR("{date:year}", R.string.placeholder_date_year_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService)),
-        DATE_MONTH("{date:month}", R.string.placeholder_date_month_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService)),
-        DATE_DAY("{date:day}", R.string.placeholder_date_day_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService)),
-        DATE_HOURS("{date:hours}", R.string.placeholder_date_hours_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService)),
-        DATE_MINUTES("{date:minutes}", R.string.placeholder_date_minutes_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService)),
-        DATE_SECONDS("{date:seconds}", R.string.placeholder_date_seconds_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService)),
-        DIRECTION("{direction}", R.string.placeholder_direction_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService)),
-        PHONE_NUMBER("{phone_number}", R.string.placeholder_phone_number_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService)),
-        CALLER_NAME("{caller_name}", R.string.placeholder_caller_name_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService)),
-        CROSS_COUNTRY("{cross_country}", R.string.placeholder_cross_country_desc,setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService)),
-        PACKAGE_NAME("{package_name}", R.string.placeholder_package_name_desc, setOf(CallDetectionMode.InCallService))
+        DATE("{date}", R.string.placeholder_date_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DATE_YEAR("{date:year}", R.string.placeholder_date_year_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DATE_MONTH("{date:month}", R.string.placeholder_date_month_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DATE_DAY("{date:day}", R.string.placeholder_date_day_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DATE_HOURS("{date:hours}", R.string.placeholder_date_hours_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DATE_MINUTES("{date:minutes}", R.string.placeholder_date_minutes_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DATE_SECONDS("{date:seconds}", R.string.placeholder_date_seconds_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        DIRECTION("{direction}", R.string.placeholder_direction_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        PHONE_NUMBER("{phone_number}", R.string.placeholder_phone_number_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        CALLER_NAME("{caller_name}", R.string.placeholder_caller_name_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        CROSS_COUNTRY("{cross_country}", R.string.placeholder_cross_country_desc,setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        PACKAGE_NAME("{package_name}", R.string.placeholder_package_name_desc, setOf(CallDetectionMode.InCallService, CallDetectionMode.NotificationListener)),
+        SIM_SLOT_INDEX("{sim_slot}", R.string.placeholder_sim_slot_index_desc, setOf(CallDetectionMode.PhoneState, CallDetectionMode.InCallService, CallDetectionMode.NotificationListener))
     }
 
     /**
@@ -86,8 +87,6 @@ object RecordingFileNameFormatter {
         val phoneStr = sanitizeFileNamePart(metadata.getBestNumber())
         val callerNameStr = sanitizeFileNamePart(metadata.callerName ?: "")
 
-        val crossCountryStr = metadata.isCrossCountry.toString()
-
         val packageName = if (metadata.packageName.isNullOrBlank())
         {
             "" // If package name is not available, return empty string.
@@ -95,6 +94,9 @@ object RecordingFileNameFormatter {
         {
             sanitizeFileNamePart(getAppName(context, metadata.packageName))
         }
+
+        // When SIM slot is valid, add one so we start at index 1. If invalid, return raw value (probably negative)
+        val simSlotIndexStr = if (metadata.simSlotIndex >= 0) (metadata.simSlotIndex + 1).toString() else metadata.simSlotIndex.toString()
 
         val baseName = template
             .replace(FileNamePlaceholder.DATE_YEAR.tag, dateYearStr)
@@ -107,8 +109,9 @@ object RecordingFileNameFormatter {
             .replace(FileNamePlaceholder.DIRECTION.tag, directionStr)
             .replace(FileNamePlaceholder.PHONE_NUMBER.tag, phoneStr)
             .replace(FileNamePlaceholder.CALLER_NAME.tag, callerNameStr)
-            .replace(FileNamePlaceholder.CROSS_COUNTRY.tag, crossCountryStr)
+            .replace(FileNamePlaceholder.CROSS_COUNTRY.tag, metadata.isCrossCountry.toString())
             .replace(FileNamePlaceholder.PACKAGE_NAME.tag, packageName)
+            .replace(FileNamePlaceholder.SIM_SLOT_INDEX.tag, simSlotIndexStr)
 
         AppLogger.v( "Formatted base filename: '$baseName' with template '$template'")
         return "$baseName${codec.containerExtension}"

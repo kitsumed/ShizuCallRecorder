@@ -197,6 +197,7 @@
     <string name="placeholder_caller_name_desc">The name of the caller, look at the contacts list first, fallback to telecom CallerID when available</string>
     <string name="placeholder_cross_country_desc">Indicates if the call is cross-country (true/false)</string>
     <string name="placeholder_package_name_desc">The name or package name of the app that initiated the call.</string>
+    <string name="placeholder_sim_slot_index_desc">The SIM slot index of the call (1, 2). -1 when unknown.</string>
 
     <string name="settings_post_recording_notification">Post-Recording Notification</string>
     <string name="settings_post_recording_notification_description">Show a notification after the recording ends with quick actions like play and delete.</string>
