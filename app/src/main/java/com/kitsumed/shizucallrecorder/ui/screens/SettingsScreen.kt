@@ -616,7 +616,21 @@ private fun RecordingSection(
                         message = stringResource(R.string.call_detection_mode_phonestate_limited_support)
                     )
                 }
-                //CallDetectionMode.NotificationListener -> {} // TODO: Add comment?
+                CallDetectionMode.NotificationListener -> {
+                    Column {
+                        WarningCard(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            title = stringResource(R.string.settings_call_detection_method_warning_title),
+                            message = stringResource(R.string.call_detection_mode_notification_listener_limited_support)
+                        )
+                        ToggleListItem(
+                            label           = stringResource(R.string.settings_record_third_party_calls),
+                            description     = stringResource(R.string.settings_record_third_party_calls_description),
+                            checked         = recordThirdPartyCalls,
+                            onCheckedChange = { actions.setRecordThirdPartyCalls(it) }
+                        )
+                    }
+                }
             }
         }
 

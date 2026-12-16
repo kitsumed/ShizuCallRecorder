@@ -121,6 +121,20 @@
             </intent-filter>
         </receiver>
 
+        <!-- Notification-based call detection. Android will bind/wake this service. -->
+        <service
+            android:name=".services.callDetection.notification.CallNotificationListenerService"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+
+            <!-- Tell the OS we want to receive these types of notifications. Silent may not always be needed, except for third-party apps support -->
+            <meta-data android:name="android.service.notification.default_filter_types" android:value="ongoing|alerting|silent" />
+            <meta-data android:name="android.service.notification.disabled_filter_types" android:value="conversations"/>
+        </service>
+
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

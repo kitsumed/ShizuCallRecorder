@@ -291,6 +291,7 @@ object AppLogger {
                     // Determine the type of permission and specific name based on the sealed class subclass
                     val (type, name) = when (permission) {
                         is AppPermission.Runtime -> "Runtime" to permission.manifestString
+                        is AppPermission.SpecialAccess -> "SpecialAccess" to permission.settingsAction
                         is AppPermission.Elevated.AppOp -> "AppOp" to permission.permissionIdentifier
                     }
 

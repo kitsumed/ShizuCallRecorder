@@ -11,7 +11,6 @@ package com.kitsumed.shizucallrecorder.services.shell.recording
 import android.media.AudioFormat
 import com.kitsumed.shizucallrecorder.BuildConfig
 import com.kitsumed.shizucallrecorder.data.recording.RecordingCodec
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Constants shared by the native audio capture and processing pipeline.
