@@ -68,7 +68,8 @@ export default defineConfig({
               { text: 'Background Application Startup Failures', link: '/troubleshooting/background-application-startup-failures' },
               { text: 'Silent Recording or Missing One Side', link: '/troubleshooting/silent-recording-or-missing-one-side' },
               { text: 'Integration Into Native OEM Dialer', link: '/troubleshooting/integration-into-native-oem-dialer' },
-              { text: 'How to Hide The Recording Notification', link: '/troubleshooting/how-to-hide-the-recording-notification' },
+              { text: 'Detecting Calls from Work Profile or Private Space', link: '/troubleshooting/work-profile-and-private-space-call-detection' },
+              { text: 'Hiding The Recording Notification', link: '/troubleshooting/how-to-hide-the-recording-notification' },
             ]
           },
           { text: 'Misleading & Unsafe Forks', link: '/untrusted-and-misleading-forks' },
