@@ -58,6 +58,9 @@ class InCallService : InCallService() {
 
     /** Reference to the currently tracked call. This implementation is designed to track only one call at a time. */
     private var activeTrackedCall: Call? = null
+    /** Calls that were explicitly ignored and should not be locked on after the tracked primary call ends. */
+    private val ignoredCalls = mutableSetOf<Call>()
+
     /** Flag to ensure the [RecordingDecisionEngine] pipeline is only executed once per call session.*/
     private var isPipelineExecuted = false
 
@@ -80,24 +83,15 @@ class InCallService : InCallService() {
 
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
-        AppLogger.v( "Received onCallAdded callback for call: ${call.details}")
+        AppLogger.v("Received onCallAdded callback for call: ${call.details}")
 
         // Prevent dual-call scenario. Could be supported with InCallService, but would require a rework of how the recording logic works.
         if (activeTrackedCall != null) {
-            AppLogger.d( "Parallel call detected. Discarding new call, dual-call scenario is not currently supported with InCallService implementation.")
+            AppLogger.d("Parallel call detected. Ignoring new call, dual-call scenario is not currently supported with InCallService implementation.")
             return
         }
 
-        // Assign and register tracking handles
-        activeTrackedCall = call
-        call.registerCallback(callCallback)
-        AppLogger.i( "Primary call session detected and tracking initialized. Current state is: ${callStateToString(call.details.state)} (${call.details.state})")
-
-        // Edge Case: If the call is already active when we receive it
-        if (call.details.state == Call.STATE_ACTIVE) {
-            AppLogger.d( "Received call in already ACTIVE state. Triggering handleCallStateChanged directly.")
-            handleCallStateChanged(call, Call.STATE_ACTIVE)
-        }
+        trackCall(call)
     }
 
     // NOTE: Some OEMs (ex: Samsung) have already in the past broken this callback
@@ -106,14 +100,15 @@ class InCallService : InCallService() {
     // We also should not check PhoneAccountHandle here as some OEMs have reports of setting it to null in some specific call states.
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
-        AppLogger.v( "Received onCallRemoved callback for call: ${call.details}")
+        AppLogger.v("Received onCallRemoved callback for call: ${call.details}")
+        ignoredCalls.remove(call)
 
         // Ensure we are tearing down the precise call that we were tracking
         if (call == activeTrackedCall) {
-            AppLogger.i( "Primary call session disconnected. Releasing callbacks. Ending recording.")
+            AppLogger.i("Primary call session disconnected. Releasing callbacks. Ending recording.")
             releasePrimaryTrackedCall()
         } else {
-            AppLogger.d( "Received onCallRemoved for non-primary call. Ignoring.")
+            AppLogger.d("Received onCallRemoved for non-primary call. Ignoring.")
         }
     }
 
@@ -123,14 +118,14 @@ class InCallService : InCallService() {
      * @param state A duplicate of `call.details.state`, provided for convenience. This is here to match the signature of the [Call.Callback.onStateChanged] method.
      */
     private fun handleCallStateChanged(call: Call, state: Int) {
-        AppLogger.v( "Received onStateChanged callback for call: ${call.details}, current state: $state")
+        AppLogger.v("Received onStateChanged callback for call: ${call.details}, current state: $state")
         // Restrict state change handling to the primary tracked call. This prevents issues with parallel calls (not supported in this implementation).
         if (call != activeTrackedCall) return
-        AppLogger.d( "Primary call state changed to ${callStateToString(call.details.state)} (${call.details.state})")
+        AppLogger.d("Primary call state changed to ${callStateToString(call.details.state)} (${call.details.state})")
 
         // https://github.com/kitsumed/ShizuCallRecorder/issues/81 Dual-SIM users may have null AccountHandle due to OEM bug, causing crash.
         if (call.details.accountHandle == null) {
-            AppLogger.d( "This call AccountHandle is null. Ignoring state change as we cannot proceed with our checks.")
+            AppLogger.d("This call AccountHandle is null. Ignoring state change as we cannot proceed with our checks.")
             return
         }
 
@@ -143,7 +138,8 @@ class InCallService : InCallService() {
 
         // If the call is from a third-party app and the user has disabled third-party call recording, we should free the primary lock and not trigger the recording pipeline.
         if (!isCallFromSystemDialer && !appPreferences.isRecordThirdPartyCallsEnabled()) {
-            AppLogger.i( "Tracked call resolved to package $packageName (not system/default dialer). Releasing the primary lock because third-party recording is disabled.")
+            AppLogger.i("Tracked call resolved to package $packageName (not system/default dialer). Releasing the primary lock because third-party recording is disabled.")
+            ignoredCalls.add(call)
             releasePrimaryTrackedCall()
             return
         }
@@ -153,7 +149,7 @@ class InCallService : InCallService() {
             // This prevents multiple triggers if the state changes during the call session.
             if (isPipelineExecuted) return
             isPipelineExecuted = true
-            AppLogger.i( "Primary call became ACTIVE. Triggering Decision Engine Pipeline.")
+            AppLogger.i("Primary call became ACTIVE. Triggering Decision Engine Pipeline.")
 
             val details = call.details
             val rawNumber = details.handle?.schemeSpecificPart
@@ -172,7 +168,7 @@ class InCallService : InCallService() {
             val isVoip = details.hasProperty(Call.Details.PROPERTY_VOIP_AUDIO_MODE) // VoIP means audio is routed outside MediaRecorder, we must use AudioPlayback.
             val isWifiCall = details.hasProperty(Call.Details.PROPERTY_WIFI)
             val currentSimSlot = TelephonyStateResolver.getSubscriptionSimSlotIndex(getCallSubscriptionInfo(call)) // Will only be valid for carriers call
-            AppLogger.d( "Primary call details - isSelfManaged: $isSelfManaged, isVoip: $isVoip, isWifiCall: $isWifiCall, simSlotIndex: $currentSimSlot")
+            AppLogger.d("Primary call details - isSelfManaged: $isSelfManaged, isVoip: $isVoip, isWifiCall: $isWifiCall, simSlotIndex: $currentSimSlot")
 
 
             val rawCallData = RawCallData(
@@ -189,11 +185,50 @@ class InCallService : InCallService() {
 
                 // If the Intent IPC pipeline fails structurally (e.g. FGS launching exception), reset flag to allow retries
                 if (!intentSentSuccessfully) {
-                    AppLogger.e( "Failed to start recording foreground service, intent dispatch failed. Resetting execution flag.")
+                    AppLogger.e("Failed to start recording foreground service, intent dispatch failed. Resetting execution flag.")
                     isPipelineExecuted = false
                 }
             }
         }
+    }
+
+    /**
+     * Initializes tracking for the given [call], registering the state callback.
+     */
+    private fun trackCall(call: Call) {
+        // Assign and register tracking handles
+        activeTrackedCall = call
+        call.registerCallback(callCallback)
+        AppLogger.i("Primary call session detected and tracking initialized. Current state is: ${callStateToString(call.details.state)} (${call.details.state})")
+
+        // Edge Case: If the call is already active when we receive it
+        if (call.details.state == Call.STATE_ACTIVE) {
+            AppLogger.d("Tracked call is already in ACTIVE state. Triggering handleCallStateChanged directly.")
+            handleCallStateChanged(call, Call.STATE_ACTIVE)
+        }
+    }
+
+    /**
+     * Finds the next active call if any, with a priority filter for most active states.
+     * @param ignoring The call currently being released, so we can ignore it.
+     */
+    private fun findNextTrackableCall(ignoring: Call): Call? {
+        return calls
+            .asSequence()
+            .filter { it != ignoring && it !in ignoredCalls }
+            .filter {
+                val state = it.details?.state
+                // Ignore ending/ended calls
+                state != null && state != Call.STATE_DISCONNECTED && state != Call.STATE_DISCONNECTING
+            }
+            .maxByOrNull {
+                // Orders the elements by priority and take the first one once all processed.
+                when (it.details.state) {
+                    Call.STATE_ACTIVE -> 2
+                    Call.STATE_RINGING, Call.STATE_DIALING, Call.STATE_CONNECTING -> 1
+                    else -> 0
+                }
+            }
     }
 
     /**
@@ -213,6 +248,13 @@ class InCallService : InCallService() {
 
         // Flush the object reference to fully accept new calls down the road
         activeTrackedCall = null
+
+        // Lock onto the next ongoing/pending call if one is already present
+        val nextCall = findNextTrackableCall(trackedCall)
+        if (nextCall != null) {
+            AppLogger.i("Found another active call in the calls list. Locking on it.")
+            trackCall(nextCall)
+        }
     }
 
     /**
