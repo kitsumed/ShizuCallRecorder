@@ -71,7 +71,8 @@ fun FileNameFormatDialog(
             direction = CallDirection.INCOMING,
             formattedE164Number = "+1234567890",
             isCrossCountry = false,
-            callerName = "John Doe"
+            callerName = "John Doe",
+            simSlotIndex = 0,
         )
         val result = RecordingFileNameFormatter.formatFileName(
             context, fakeMetadata, RecordingCodec.OPUS, customFormat = text

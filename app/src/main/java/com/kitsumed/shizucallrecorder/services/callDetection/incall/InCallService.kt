@@ -8,16 +8,22 @@
 
 package com.kitsumed.shizucallrecorder.services.callDetection.incall
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
 import android.telecom.Call
-import android.telecom.Connection
 import android.telecom.InCallService
 import android.telecom.TelecomManager
+import android.telephony.SubscriptionInfo
+import android.telephony.SubscriptionManager
+import android.telephony.TelephonyManager
 import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
 import com.kitsumed.shizucallrecorder.data.AppPreferences
 import com.kitsumed.shizucallrecorder.data.call.CallDirection
 import com.kitsumed.shizucallrecorder.data.call.RawCallData
 import com.kitsumed.shizucallrecorder.services.RecordingDecisionEngine
+import com.kitsumed.shizucallrecorder.system.telephony.TelephonyStateResolver
 import com.kitsumed.shizucallrecorder.utils.AppLogger
 import com.kitsumed.shizucallrecorder.utils.PhoneNumberManager
 import kotlinx.coroutines.CoroutineScope
@@ -34,8 +40,8 @@ import kotlinx.coroutines.launch
  * We would first need to rework the whole recording logic.
  *
  * -- Support Guide for Maintainers --
- * This services works because Android 12+ added a single OR statement that checks for MANAGE_ONGOING_CALLS AppOps when InCallController
- * devices if it binds to our InCallService or not. We are binding as a companion/system-non-ui app, "IN_CALL_SERVICE_TYPE_NON_UI".
+ * This services works because Android 12+ added a single OR statement that checks for MANAGE_ONGOING_CALLS AppOps inside InCallController.
+ * We are binding as a companion/system-non-ui app, "IN_CALL_SERVICE_TYPE_NON_UI".
  * To ensure in future Android releases that they did not change this logic, we must check InCallController source code.
  * Android 11 (no AppOps, impossible to use): https://cs.android.com/android/platform/superproject/+/android11-release:packages/services/Telecomm/src/com/android/server/telecom/InCallController.java;l=1476-1486
  * Android 12 (works) : https://cs.android.com/android/platform/superproject/+/android12-release:packages/services/Telecomm/src/com/android/server/telecom/InCallController.java;l=1818-1829
@@ -122,12 +128,12 @@ class InCallService : InCallService() {
         if (call != activeTrackedCall) return
         AppLogger.d( "Primary call state changed to ${callStateToString(call.details.state)} (${call.details.state})")
 
-
         // https://github.com/kitsumed/ShizuCallRecorder/issues/81 Dual-SIM users may have null AccountHandle due to OEM bug, causing crash.
-        if (call.details.state == Call.STATE_SELECT_PHONE_ACCOUNT) {
-            AppLogger.d( "Call is in STATE_SELECT_PHONE_ACCOUNT. This state may not include a AccountHandle. Ignoring.")
+        if (call.details.accountHandle == null) {
+            AppLogger.d( "This call AccountHandle is null. Ignoring state change as we cannot proceed with our checks.")
             return
         }
+
         val telecomManager = this.getSystemService(TELECOM_SERVICE) as? TelecomManager
         // Name of the app package responsible for this call (e.g. system dialer, default dialer, or a third-party app)
         val packageName = call.details.accountHandle.componentName.packageName
@@ -150,7 +156,7 @@ class InCallService : InCallService() {
             AppLogger.i( "Primary call became ACTIVE. Triggering Decision Engine Pipeline.")
 
             val details = call.details
-            val rawNumber = details.handle?.schemeSpecificPart ?: ""
+            val rawNumber = details.handle?.schemeSpecificPart
 
             val direction = when (details.callDirection) {
                 Call.Details.DIRECTION_INCOMING -> CallDirection.INCOMING
@@ -165,13 +171,15 @@ class InCallService : InCallService() {
             val isSelfManaged = details.hasProperty(Call.Details.PROPERTY_SELF_MANAGED)
             val isVoip = details.hasProperty(Call.Details.PROPERTY_VOIP_AUDIO_MODE) // VoIP means audio is routed outside MediaRecorder, we must use AudioPlayback.
             val isWifiCall = details.hasProperty(Call.Details.PROPERTY_WIFI)
-            AppLogger.d( "Primary call details - isSelfManaged: $isSelfManaged, isVoip: $isVoip, isWifiCall: $isWifiCall")
+            val currentSimSlot = TelephonyStateResolver.getSubscriptionSimSlotIndex(getCallSubscriptionInfo(call)) // Will only be valid for carriers call
+            AppLogger.d( "Primary call details - isSelfManaged: $isSelfManaged, isVoip: $isVoip, isWifiCall: $isWifiCall, simSlotIndex: $currentSimSlot")
 
 
             val rawCallData = RawCallData(
-                rawPhoneNumber = PhoneNumberManager.normalisePhoneNumber(rawNumber),
+                rawPhoneNumber = PhoneNumberManager.normalisePhoneNumber(rawNumber.orEmpty()),
                 direction = direction,
                 osProvidedCallerName = osCallerName,
+                simSlotIndex = currentSimSlot,
                 packageName = packageName,
                 isCallAudioVoIpBased = isVoip || isWifiCall, // Wi-Fi call also uses the same audio logic as VoIP. issue #136
             )
@@ -223,5 +231,25 @@ class InCallService : InCallService() {
             Call.STATE_SELECT_PHONE_ACCOUNT -> "SELECT_PHONE_ACCOUNT"
             else -> "UNKNOWN_STATE($state)"
         }
+    }
+
+    /**
+     * Retrieves the [SubscriptionInfo] for the SIM associated with the given call.
+     * @return The [SubscriptionInfo] for the SIM, or null if unavailable or permission denied.
+     */
+    fun getCallSubscriptionInfo(call: Call): SubscriptionInfo? {
+        val accountHandle = call.details?.accountHandle ?: return null
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) return null
+        try {
+            val subscriptionManager = getSystemService(TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
+            val telephonyManager = getSystemService(TELEPHONY_SERVICE) as TelephonyManager
+            val subId = telephonyManager.getSubscriptionId(accountHandle)
+            if (subId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+                return subscriptionManager.getActiveSubscriptionInfo(subId)
+            }
+        } catch (e: Exception) {
+            AppLogger.e("Failed to get SIM info.", e)
+        }
+        return null
     }
 }

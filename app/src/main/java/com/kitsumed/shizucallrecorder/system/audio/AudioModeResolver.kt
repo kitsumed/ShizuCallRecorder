@@ -36,13 +36,13 @@ class AudioModeResolver(val context: Context) {
      *  This method will retry checking until the maxTimeoutMs is reached. This is because sometimes the device is slow to switch the audio mode
      *  if we call it too quickly after the call has started. See: https://github.com/kitsumed/ShizuCallRecorder/issues/136
      *
-     *  @param maxTimeoutMs The maximum time to wait before giving up. Defaults to 700ms.
-     *  @param pollIntervalMs The interval between checks. Defaults to 40ms.
+     *  @param maxTimeoutMs The maximum time to wait before giving up. Defaults to 500ms.
+     *  @param pollIntervalMs The interval between checks. Defaults to 50ms.
      *  @return true if the current audio mode is a VoIP audio mode, false otherwise.
      */
     suspend fun isVoipAudioModeWithRetry(
-        maxTimeoutMs: Duration = 700.milliseconds,
-        pollIntervalMs: Duration = 40.milliseconds
+        maxTimeoutMs: Duration = 500.milliseconds,
+        pollIntervalMs: Duration = 50.milliseconds
     ): Boolean {
         val startTime = TimeSource.Monotonic.markNow()
 
@@ -52,6 +52,25 @@ class AudioModeResolver(val context: Context) {
         }
 
         return isVoipAudioMode()
+    }
+
+
+    /**
+     * Checks if the phone current audio mode is MODE_RINGTONE.
+     * @return true if the current audio mode is MODE_RINGTONE, false otherwise.
+     */
+    fun isRingtoneMode(): Boolean {
+        val mode = audioManager.mode
+        return mode == AudioManager.MODE_RINGTONE
+    }
+
+    /**
+     * Checks if the phone current audio mode is reporting the phone as inside a call, any mode.
+     * @return true if phone is inside a call, false otherwise.
+     */
+    fun isCurrentlyInsideCall(): Boolean {
+        val mode = audioManager.mode
+        return mode == AudioManager.MODE_IN_CALL || isVoipAudioMode()
     }
 
 

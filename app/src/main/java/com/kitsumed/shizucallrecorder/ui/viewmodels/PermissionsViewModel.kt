@@ -109,6 +109,13 @@ class PermissionsViewModel(application: Application) : AndroidViewModel(applicat
             is AppPermission.Runtime -> {
                 requestRuntimePermission(nextToRequest.manifestString)
             }
+            is AppPermission.SpecialAccess -> {
+                appContext.startActivity(
+                    Intent(nextToRequest.settingsAction).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                )
+            }
             is AppPermission.Elevated -> {
                 _isProcessingGrantingRequest.value = true
                 viewModelScope.launch(Dispatchers.IO) {

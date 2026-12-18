@@ -1,6 +1,6 @@
 <b>ShizuCallRecorder</b> is the first <b>non-root FOSS call recorder app for Android 11+</b>.
 
-<p><b>This app main focus are Cellular/VoLTE calls, however, we do attempt to support Wifi-Calling and VoIP when possible</b>. Third-party app support <em><b>is not guaranteed</b></em>, they may work provided they use Android Telecom.</p>
+<p><b>This app main focus are Cellular/VoLTE calls, however, we do attempt to support Wifi-Calling and VoIP when possible</b>. Third-party app support <em><b>is not guaranteed</b></em>, they may work provided they are detected by the selected call detection method.</p>
 
 <p><b>Features</b></p>
 <ul><li>Records <b>both sides of phone calls</b> (incoming and outgoing)<ul><li>Should work even when using Bluetooth or a remote headset</li></ul></li><li><b>Separate uplink and downlink audio</b> inside a stereo recording</li><li><b>Security</b> toggles to <b>manage Shizuku on/off state</b><ul><li>An attempt to reduce the potential attack surface introduced by Shizuku</li><li>Helps with apps that detect / yells at you when USB Debugging or Shizuku is enabled</li></ul></li><li><b>Automatic call recording</b> option with basic <b>exclusion rules</b>:<ul><li>Ignore anonymous calls</li><li>Ignore specific contacts</li><li>Ignore all contacts</li></ul></li><li>Multiple codecs available: <b>Opus</b>, <b>AAC</b>, <b>HE-AAC-v1</b>, and more!</li><li>The app runs only on phone event changes, no persistent background process and notifications</li></ul>
@@ -9,14 +9,14 @@
 <ul><li><b>Android 11</b> or newer</li><li>See the <b>Android Tested Versions</b> table on <a href="https://github.com/kitsumed/ShizuCallRecorder#requirements">GitHub</a> for more information on limitations</li><li><a href="https://github.com/thedjchi/Shizuku">Shizuku</a> (recommended fork: <a href="https://github.com/thedjchi">thedjchi</a>)</li></ul>
 
 <p><b>Installation</b></p>
-Please follow the installation instructions in the <a href="https://github.com/kitsumed/ShizuCallRecorder/blob/main/docs/SUPPORT.md">SUPPORT documentation</a>, under <b>Installation &amp; Configuration</b>.
+Please follow the installation instructions on the <a href="https://kitsumed.github.io/ShizuCallRecorder/configuration">documentation website</a>, under <b>Installation &amp; Configuration</b>.
 
 <b>Please note that the official release source is GitHub.</b>
 
 
 <p><b>Support the Project</b></p>
 <p>If you find <b>ShizuCallRecorder</b> useful and want to support its development, you can contribute in several ways:</p>
-<ul><li>Contribute to the project on GitHub: <a href="https://github.com/kitsumed/ShizuCallRecorder/blob/main/CONTRIBUTING.md">Contributing Guide</a></li><li>Support ongoing development via GitHub Sponsors: <a href="https://github.com/sponsors/kitsumed">Sponsor kitsumed</a></li></ul>
+<ul><li>Contribute to the project on GitHub: <a href="https://github.com/kitsumed/ShizuCallRecorder/blob/main/CONTRIBUTING.md">Contributing Guide</a></li><li>Support development via GitHub Sponsors: <a href="https://github.com/sponsors/kitsumed">Sponsor kitsumed</a></li><li>Learn about untrusted forks: <a href="https://kitsumed.github.io/ShizuCallRecorder/untrusted-and-misleading-forks">Misleading & Unsafe Forks</a></li></ul>
 
 <p><b>Disclaimer</b></p>
 <p><b>Recording phone calls may be subject to complex and varying laws in different countries and jurisdictions.</b></p> <p>For example, you may need to <b>ensure you have consent</b> from all parties before recording conversations.The <b>developers and contributors are not responsible</b> for any misuse or legal consequences arising from the use of this application.</p>

@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.Process
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.core.app.NotificationManagerCompat
 import com.kitsumed.shizucallrecorder.integrations.shizuku.ShizukuConnectionManager
 import com.kitsumed.shizucallrecorder.utils.AppLogger
 
@@ -87,6 +88,28 @@ sealed class AppPermission(
                 manifestString
             ) == PackageManager.PERMISSION_GRANTED
         }
+    }
+
+    /**
+     * Represents a special permission that must be granted by the user inside the phone settings.
+     * Since every special access have a different way to check if it is granted, we require a lambda.
+     *
+     * @param settingsAction The [android.content.Intent] action of the system settings screen where the user can grant this access (e.g. [android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS]).
+     * @param checkGranted A lambda function that checks if the permission is granted.
+     */
+    class SpecialAccess(
+        val settingsAction: String,
+        private val checkGranted: (Context) -> Boolean,
+        titleResId: Int,
+        descriptionResId: Int,
+        icon: ImageVector
+    ) : AppPermission(titleResId, descriptionResId, icon) {
+
+        override fun equals(other: Any?): Boolean = other is SpecialAccess && settingsAction == other.settingsAction
+
+        override fun hashCode(): Int = settingsAction.hashCode()
+
+        override fun isGranted(context: Context) = checkGranted(context)
     }
 
     /**
@@ -176,7 +199,6 @@ sealed class AppPermission(
             icon: ImageVector,
         ) : Elevated(opString, escalationAttemptsChain, titleResId, descriptionResId, icon) {
 
-            // Make the = operator compare only the permission itself (opString) instead of resource IDs and icon.
             override fun equals(other: Any?): Boolean = other is AppOp && opString == other.opString
 
             override fun hashCode(): Int = opString.hashCode()

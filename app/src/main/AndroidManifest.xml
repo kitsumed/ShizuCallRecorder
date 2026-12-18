@@ -35,7 +35,7 @@
     <!--
          Required to read call log history and to receive the phone number in the PHONE_STATE broadcast intent.
 
-         NOTE: During tests I discovered that we receive two PHONE_STATE broadcast when requesting this permission. Later found mention of it in the docs.
+         NOTE: We receive two PHONE_STATE broadcast when requesting this permission. Later found mention of it in the Android docs.
          The first one seems to be due to permission.READ_PHONE_STATE. It gives us the broadcast data but strictly redacts the number as null.
          The second one, only happen when permission.READ_CALL_LOG is granted, give us the same broadcast data but with the number field filled.
          They are both sends at around the same time, with something around 100-400ms between them, and the docs claim there is no specific order between them.
@@ -49,8 +49,14 @@
     <!-- Android 11+ Onwards () -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
-    <!-- Required so Android OS accepts our InCallService, we will later get the permission with AppOps -->
+    <!-- Required so Android accepts our InCallService, we will later get the permission with AppOps -->
     <uses-permission android:name="android.permission.MANAGE_ONGOING_CALLS" />
+
+    <!-- Allows main-profile InCallService to detect calls from Work Profiles or Private Space.
+         Work Profile: granted via admin allowlist (MDM/Island/Shelter) + Settings consent, or ADB appops (INTERACT_ACROSS_PROFILES) on user 0, or INTERACT_ACROSS_USERS.
+         Private Space: ADB appops (INTERACT_ACROSS_PROFILES) on user 0, or INTERACT_ACROSS_USERS. -->
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_PROFILES" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS" tools:ignore="ProtectedPermissions" />
 
     <application
         android:name=".ShizuApplication"
@@ -146,6 +152,19 @@
                 <action android:name="com.kitsumed.shizucallrecorder.api.STOP_RECORDING" />
             </intent-filter>
         </receiver>
+        <!-- Notification-based call detection. Android will bind/wake this service. -->
+        <service
+            android:name=".services.callDetection.notification.CallNotificationListenerService"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+
+            <!-- Tell the OS we want to receive these types of notifications. Silent may not always be needed, except for third-party apps support -->
+            <meta-data android:name="android.service.notification.default_filter_types" android:value="ongoing|alerting|silent" />
+            <meta-data android:name="android.service.notification.disabled_filter_types" android:value="conversations"/>
+        </service>
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

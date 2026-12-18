@@ -10,13 +10,17 @@ package com.kitsumed.shizucallrecorder.services.callDetection
 
 import android.Manifest
 import android.os.Build
+import android.provider.Settings
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.ImportantDevices
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Phone
+import androidx.core.app.NotificationManagerCompat
 import com.kitsumed.shizucallrecorder.R
 import com.kitsumed.shizucallrecorder.system.permissions.AppPermission
 import com.kitsumed.shizucallrecorder.system.permissions.EscalationStep
+import com.kitsumed.shizucallrecorder.system.permissions.PermissionChecks
 
 /**
  * Defines the various modes of call detection available in the app, along with their associated metadata such as API level requirements and component class names.
@@ -83,6 +87,23 @@ enum class CallDetectionMode(
                     EscalationStep.RoleGrant(roleName = "android.app.role.COMPANION_DEVICE_GLASSES", minApi = 34, maxApi = Int.MAX_VALUE), // Prioritize glasses on Android 14+ as they have a little bit less permission...
                     EscalationStep.RoleGrant(roleName = "android.app.role.COMPANION_DEVICE_WATCH", minApi = 31, maxApi = Int.MAX_VALUE),
                 )
+            ),
+        )
+    ),
+    NotificationListener(
+        key = "NotificationListener",
+        minApi = Build.VERSION_CODES.R,
+        maxApi = Int.MAX_VALUE,
+        titleResId = R.string.call_detection_mode_notification_listener_title,
+        descriptionResId = R.string.call_detection_mode_notification_listener_description,
+        componentClassName = "com.kitsumed.shizucallrecorder.services.callDetection.notification.CallNotificationListenerService",
+        requiredPermissions = setOf(
+            AppPermission.SpecialAccess(
+                checkGranted = { context -> NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName) },
+                settingsAction = Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS,
+                titleResId = R.string.permission_notification_listener_label,
+                descriptionResId = R.string.permission_notification_listener_description,
+                icon = Icons.Default.Notifications
             ),
         )
     );
