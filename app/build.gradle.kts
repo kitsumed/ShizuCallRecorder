@@ -58,7 +58,11 @@ tasks.register("writeVersionForCi") {
 
 android {
     namespace = "com.kitsumed.shizucallrecorder"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.kitsumed.shizucallrecorder"

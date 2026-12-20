@@ -1,15 +1,15 @@
 [versions]
 # Core Android
 agp = "9.4.1"
-coreKtx = "1.19.1"
+coreKtx = "1.20.0"
 documentfile = "1.1.0"
-lifecycleRuntimeKtx = "2.11.0"
-activityCompose = "1.13.0"
+lifecycleRuntimeKtx = "2.11.1"
+activityCompose = "1.13.1"
 androidxAppcompat = "1.8.0"
 
 # Compose
-kotlin = "2.4.21"
-composeBom = "2026.09.00"
+kotlin = "2.5.0"
+composeBom = "2026.12.00"
 
 # Shizuku
 shizuku-api = "13.1.5"
@@ -17,7 +17,7 @@ shizuku-provider = "13.1.5"
 
 # Utility
 aboutlibraries = "15.3.0"
-libphonenumber = "9.0.42"
+libphonenumber = "9.0.46"
 
 [libraries]
 # AndroidX Core & Lifecycle
