@@ -151,11 +151,11 @@
     <string name="permission_manage_ongoing_calls_description">L\'autorisation AppOps est automatiquement accordée avec Shizuku. Elle est nécessaire pour détecter les appels avec InCallService.</string>
     <string name="settings_call_detection_method">Méthode de détection des appels</string>
     <string name="settings_call_detection_method_warning_title">Avis concernant la prise en charge limitée</string>
-    <string name="call_detection_mode_phonestate_description">Utiliser l\'ancien broadcast de l’état du téléphone avec des champs désuets. Cette approche peut entraîner des incohérences dues à l\'ordre d’arrivée des événements et ne fournit qu\'une quantité limitée d\'informations.</string>
+    <string name="call_detection_mode_phonestate_description">Utiliser l\'ancien broadcaste de l’état du téléphone avec des champs désuets. Cette méthode peut entraîner des incohérences d\'événements et ne fournit qu\'une quantité limitée d\'informations.</string>
     <string name="call_detection_mode_phonestate_limited_support">Cette méthode de détection des appels n\'est pas fiable. Nous récupérons une valeur obsolète lors de la réception des mises à jour de l\'état du téléphone, et la logique de détection peut entraîner des problèmes de synchronisation. De plus, nous ne pouvons pas faire la distinction entre les appels de l\'opérateur et ceux provenant d\'application tiers. Vous pouvez toutefois contourner cette limitation en ignorant les appels anonymes.</string>
     <string name="call_detection_mode_incallservice_description">Utilisez l\'API moderne InCallService. Ce mode est plus efficace et devrait offrir une meilleure détection avec plus informations.</string>
     <string name="settings_record_third_party_calls">Enregistrer des applications tierces</string>&gt;
-    <string name="settings_record_third_party_calls_description">Enregistrer les appels provenant d\'applications tierces qui s\'intègrent au système de télécommunications Android. Cela peut donner lieu à des enregistrements silencieux ou unilatéraux.</string>
+    <string name="settings_record_third_party_calls_description">Enregistrer les appels provenant d\'applications tierces. Cela peut donner lieu à des enregistrements silencieux ou unilatéraux.</string>
     <string name="placeholder_caller_name_desc">Le nom de l\'appelant, vérifie d\'abord la liste de contacts, puis l\'identification de l’appelant fournie par l\'opérateur si disponible</string>
     <string name="placeholder_package_name_desc">Le nom ou le nom du package de l\'application qui a lancé l\'appel.</string>
     <string name="settings_open_github_Wiki">Ouvrir le Wiki</string>
@@ -196,7 +196,14 @@
     <string name="audio_source_uplink_downlink_description">Enregistre les deux côtés d\'un appel téléphonique (en combinant l\'audio uplink et la downlink), sans tonalité téléphonique.</string>
     <string name="audio_source_mic_voice_communication_downlink_description">Enregistre les deux côtés d\'un appel téléphonique (en combinant le son du voice communication mic et celui du downlink), sans tonalité téléphonique.</string>
     <string name="audio_source_mic_voice_recognition_downlink_description">Enregistre les deux côtés d\'un appel téléphonique (en combinant le voice recognition mic et le downlink), sans tonalité téléphonique.</string>
-    <string name="recording_error_cannot_reach_binder">Impossible de lancer l\'enregistrement. Une erreur s\'est produite lors de l\'appel de la méthode binder de ShellService.</string>
     <string name="recording_failure_capture_start_failed">Une erreur s\'est produite au démarrage de l\'enregistrement audio.</string>
     <string name="recording_failure_capture_read_failed">Une erreur s\'est produite lors de la lecture et du traitement de l\'audio capturée.</string>
+    <string name="permission_notification_listener_label">Accès aux notifications</string>
+    <string name="permission_notification_listener_description">Nécessaire pour détecter les appels en écoutant les notifications publiées.</string>
+    <string name="call_detection_mode_notification_listener_description">Détecte les appels à partir des notifications publiées par les applications. Prise en charge complète du modèle CallStyle et détection générique au mieux des capacités. Aucune prise en charge spécifique pour des applications donnée.</string>
+    <string name="call_detection_mode_notification_listener_limited_support">Cela fonctionnera pour toutes les applications utilisant les notifications CallStyle d\'Android. Pour les contacts connus, le numéro de téléphone utilisé sera toujours leur numéro principal. En ce qui concerne le nom du paquet (package name), il sera valide pour les applications tierces qui gèrent elles-mêmes les appels. Dans les autres cas, il s\'agira de votre application de téléphonie par défaut. Une détection générique, au mieux des possibilités, est également présente pour les applications tierces qui n\'utilisent pas le format CallStyle.</string>
+    <string name="placeholder_sim_slot_index_desc">L\'indice d\'emplacement de la carte SIM de l\'appel (1, 2). -1 si inconnu.</string>
+    <string name="recording_error_shell_service_dead">Échec du démarrage de l’enregistrement. Le processus ShellService était inactif au moment de l’appel ou a subi une défaillance critique lors de son exécution initiale.</string>
+    <string name="recording_error_binder_call_failed">Échec du démarrage de l’enregistrement. Une erreur s’est produite lors de l’appel de la méthode du binder du ShellService.</string>
+    <string name="recording_failure_capture_is_silent">Le moteur d’enregistrement a interrompu l’enregistrement car il a détecté un silence sur toutes les sources audio. Essayez une autre source audio ou modifiez les paramètres de capture. Si le problème persiste, consultez la documentation de dépannage.</string>
 </resources>
