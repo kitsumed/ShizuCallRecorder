@@ -84,6 +84,8 @@ class CallNotificationListenerService : NotificationListenerService() {
     private var activeTrackedNotificationKey: String? = null
     /** Reference to the currently tracked call notification package name. Used in the debounce logic. */
     private var activeTrackedPackageName: String? = null
+    /** Keys of call notifications seen while another call was already locked, so they are not mistaken for a debounce update. */
+    private val parallelNotificationKeys = mutableSetOf<String>()
 
     /** Cached call metadata from the notification */
     private var cachedCallMetadata: CachedCallMetadata? = null
@@ -114,9 +116,8 @@ class CallNotificationListenerService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         AppLogger.i("Notification listener connected. Scanning for ongoing call notifications.")
-        activeNotifications?.forEach { sbn ->
-            if (sbn.packageName == packageName) return@forEach // ignore ourselves
-            if (activeTrackedNotificationKey == null && isValidCallNotification(sbn.notification, sbn.notification.extras)) {
+        if (activeTrackedNotificationKey == null) {
+            findNextTrackableNotification()?.let { sbn ->
                 handleNotificationPosted(sbn)
                 AppLogger.i("Recovery scan tried to handle notification from ${sbn.packageName}, key: ${sbn.key}")
             }
@@ -126,8 +127,12 @@ class CallNotificationListenerService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (sbn.packageName == packageName) return // ignore ourselves
         if (isValidCallNotification(sbn.notification, sbn.notification.extras)) {
-            // Debounce logic for currently tracked notification or third-party apps that post new notification when call state change
-            if (sbn.key == activeTrackedNotificationKey || (pendingStopJob?.isActive == true && sbn.packageName == activeTrackedPackageName)) {
+            // Debounce logic for currently tracked notification or third-party apps that post a replacement notification on state change.
+            // Exclude parallel notification keys so a second unrelated call that started during the first one is not merged / picked up by the debounce logic.
+            val isSamePackageDebounce = pendingStopJob?.isActive == true &&
+                    sbn.packageName == activeTrackedPackageName &&
+                    sbn.key !in parallelNotificationKeys
+            if (sbn.key == activeTrackedNotificationKey || isSamePackageDebounce) {
                 pendingStopJob?.cancel()
                 pendingStopJob = null
                 AppLogger.i("Notification update from the same application package during grace period. Switching lock to notification key ${sbn.key}.")
@@ -141,6 +146,7 @@ class CallNotificationListenerService : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        parallelNotificationKeys.remove(sbn.key)
         if (sbn.key != activeTrackedNotificationKey) return
         AppLogger.i("Tracked call notification removed. Starting stop grace period.")
         pendingStopJob?.cancel()
@@ -164,7 +170,15 @@ class CallNotificationListenerService : NotificationListenerService() {
 
         // Prevent dual-call scenario
         if (activeTrackedNotificationKey != null && activeTrackedNotificationKey != currentKey) {
-            AppLogger.d("Parallel call detected. Discarding new notification key $currentKey, active session exists for key $activeTrackedNotificationKey")
+            /* Only mark as a parallel call if not already ongoing when first seen (ex: a second incoming call ringing).
+             * This excludes it from the tracked call debounce logic so it is considered as a separate recording later.
+             * Also, If a third-party app make a new notification that is already ongoing before removing the old notification,
+             * leaving it out of the parallel call list allows the debounce switch to lock the new key without splitting the recording.
+             */
+            if (!isCallOngoing(notification, extras)) {
+                parallelNotificationKeys.add(currentKey)
+            }
+            AppLogger.d("Parallel call detected. Stored new notification key $currentKey as an parallel active session. Ignoring for now.")
             return
         }
 
@@ -174,12 +188,7 @@ class CallNotificationListenerService : NotificationListenerService() {
         // is the dialer package and we have NO reliable way to know which third-party app the call
         // belongs to from the notification alone. Package-based third-party detection only
         // works for self-managed calls (which post their own notification).
-        val telecomManager = getSystemService(TELECOM_SERVICE) as? android.telecom.TelecomManager
-        val isSystemDialer = callOwnerPackage == telecomManager?.systemDialerPackage ||
-                callOwnerPackage == telecomManager?.defaultDialerPackage || // Could be a third-party dialer, but it also means it handle carriers calls.
-                callOwnerPackage == "com.android.phone"
-
-        if (!isSystemDialer && !appPreferences.isRecordThirdPartyCallsEnabled()) {
+        if (!isPackageAllowed(callOwnerPackage)) {
             // Ignore and do not lock the key + package since it's third-party.
             AppLogger.i( "Tracked call resolved to package $callOwnerPackage (not system/default dialer). Disregarding the notification update because third-party recording is disabled.")
             return
@@ -243,7 +252,30 @@ class CallNotificationListenerService : NotificationListenerService() {
         }
     }
 
+    private fun isPackageAllowed(callOwnerPackage: String): Boolean {
+        val telecomManager = getSystemService(TELECOM_SERVICE) as? android.telecom.TelecomManager
+        val isSystemDialer = callOwnerPackage == telecomManager?.systemDialerPackage ||
+                callOwnerPackage == telecomManager?.defaultDialerPackage || // Could be a third-party dialer, but it also means it handle carriers calls.
+                callOwnerPackage == "com.android.phone"
+        return isSystemDialer || appPreferences.isRecordThirdPartyCallsEnabled()
+    }
+
+    /**
+     * Finds the next eligible call notification in [activeNotifications], prioritizing notifications
+     * that already represent an ongoing call.
+     * @return The next trackable [StatusBarNotification] if found, or null if none are available.
+     */
+    private fun findNextTrackableNotification(excludingKey: String? = null): StatusBarNotification? {
+        return activeNotifications
+            ?.asSequence()
+            ?.filter { it.packageName != packageName && it.key != excludingKey }
+            ?.filter { isValidCallNotification(it.notification, it.notification.extras) }
+            ?.filter { isPackageAllowed(it.packageName) }
+            ?.maxByOrNull { isCallOngoing(it.notification, it.notification.extras) }
+    }
+
     private fun endSession() {
+        val previousKey = activeTrackedNotificationKey
         if (isPipelineExecuted) {
             RecordingDecisionEngine.getInstance(this).endRecordingSession()
         }
@@ -253,6 +285,14 @@ class CallNotificationListenerService : NotificationListenerService() {
         isPipelineExecuted = false
         pendingStopJob = null
         AppLogger.i("Call session ended. Cleared cached metadata and reset execution flag.")
+
+        // Automatically lock onto the next pending/ongoing call notification if one is already present
+        val nextNotification = findNextTrackableNotification(previousKey)
+        if (nextNotification != null) {
+            parallelNotificationKeys.remove(nextNotification.key)
+            AppLogger.i("Found another call notification from ${nextNotification.packageName}, key: ${nextNotification.key}. Locking on it.")
+            handleNotificationPosted(nextNotification)
+        }
     }
 
     /**
