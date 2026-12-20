@@ -143,7 +143,7 @@
     <string name="permission_storage_description">Select where recordings will be saved.</string>
 
     <string name="permission_shizuku_label" translatable="false">Shizuku</string>
-    <string name="permission_shizuku_description">Required to start the audio recording (ShellService) with scrcpy.</string>
+    <string name="permission_shizuku_description">Required to start the audio recording with our ShellService.</string>
     <string name="permission_shizuku_not_running">Not running</string>
     <string name="permission_shizuku_open">Open Shizuku</string>
 
