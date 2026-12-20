@@ -247,36 +247,45 @@ private fun ContactListItem(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Smooth M3 background color transition when the selection state changes.
-    val backgroundColor by animateColorAsState(
-        targetValue = if (isSelected)
+    val containerColor by animateColorAsState(
+        targetValue = if (isSelected) {
             MaterialTheme.colorScheme.secondaryContainer
-        else
-            Color.Transparent,
+        } else {
+            Color.Transparent
+        },
         label = "selection_bg_anim",
     )
-    // Surface provides the correct background for dark-theme compatibility.
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        ListItem(
-            modifier = Modifier
-                .fillMaxWidth()
-                .toggleable(
-                    value = isSelected,
-                    onValueChange = { onToggle() },
-                    role = Role.Checkbox // Accessibility: Tells TalkBack this is a checkbox behavior
-                ),
-            headlineContent = {
-                Text(contact.name, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal)
-            },
-            supportingContent = { Text(contact.displayNumbers) },
-            leadingContent = { ContactAvatar(contact) },
-            colors = ListItemDefaults.colors(
-                containerColor = backgroundColor // Background is applied via the modifier above.
-            )
+
+    val contentColor by animateColorAsState(
+        targetValue = if (isSelected) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        },
+        label = "selection_content_anim",
+    )
+
+    ListItem(
+        modifier = modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = isSelected,
+                onValueChange = { onToggle() },
+                role = Role.Checkbox // Accessibility: Tells TalkBack this is a checkbox behavior
+            ),
+        supportingContent = { Text(contact.displayNumbers) },
+        leadingContent = { ContactAvatar(contact) },
+        colors = ListItemDefaults.colors(
+            containerColor = containerColor,
+            headlineColor = contentColor,
+            supportingColor = if (isSelected) {
+                MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
         )
+    ) {
+        Text(text = contact.name, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal)
     }
 }
 

@@ -479,33 +479,32 @@ private fun PermissionCard(
     ) {
         ListItem(
             colors = ListItemDefaults.colors(containerColor = containerColor),
-            headlineContent = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(iconOverride ?: Icons.Default.Adb, null, Modifier.size(20.dp))
-                    Text(label, fontWeight = FontWeight.SemiBold)
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    Icon(
-                        imageVector = if (granted) Icons.Default.CheckCircle else Icons.Default.ErrorOutline,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = statusColor // Used the animated color here
-                    )
-                    Text(
-                        text = statusOverride ?: if (granted) stringResource(R.string.permissions_status_granted) else stringResource(R.string.permissions_status_required),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = statusColor, // Used the animated color here
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            },
             supportingContent = { Text(description, style = MaterialTheme.typography.bodySmall) },
-        )
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Icon(iconOverride ?: Icons.Default.Adb, null, Modifier.size(20.dp))
+                Text(label, fontWeight = FontWeight.SemiBold)
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                Icon(
+                    imageVector = if (granted) Icons.Default.CheckCircle else Icons.Default.ErrorOutline,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = statusColor // Used the animated color here
+                )
+                Text(
+                    text = statusOverride ?: if (granted) stringResource(R.string.permissions_status_granted) else stringResource(R.string.permissions_status_required),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = statusColor, // Used the animated color here
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
     }
 }
 

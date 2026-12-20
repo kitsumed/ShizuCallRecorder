@@ -384,7 +384,7 @@ private fun SupportOption(
     ) {
         ListItem(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            headlineContent = { Text(title, fontWeight = FontWeight.SemiBold) },
+            content = { Text(title, fontWeight = FontWeight.SemiBold) },
             supportingContent = {
                 Text(
                     text = description,

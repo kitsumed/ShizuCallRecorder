@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Edit
@@ -52,8 +54,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -89,10 +89,10 @@ import androidx.core.net.toUri
 import com.kitsumed.shizucallrecorder.data.recording.CapturePlan
 import com.kitsumed.shizucallrecorder.data.recording.RecordingCodec
 import com.kitsumed.shizucallrecorder.data.recording.RecordingSource
-import com.mikepenz.aboutlibraries.ui.compose.style.LibraryActionBadges
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibrariesVariant
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryActionMode
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryBadges
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -246,10 +246,9 @@ private fun AboutSection(versionString: String) {
     var showSponsorScreen by remember() { mutableStateOf(false) }
 
     SettingsSection(title = stringResource(R.string.settings_section_about)) {
-        ListItem(
-            headlineContent = { Text(versionString) },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        )
+        ListItem(colors = ListItemDefaults.colors(containerColor = Color.Transparent)) {
+            Text(versionString)
+        }
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -470,30 +469,35 @@ private fun SecuritySection(preferences: AppPreferences, updateTrigger: Int, act
                     )
         ) {
             Column {
-                var textState by remember(shizukuAuthKey) { mutableStateOf(shizukuAuthKey) }
+                val textFieldState = rememberTextFieldState(shizukuAuthKey)
                 var isFocused by remember { mutableStateOf(false) }
 
-                // Listen for textState updates
-                LaunchedEffect(textState) {
-                    // LaunchedEffect cancels the previous block and restarts when updating too quickly.
-                    delay(100.milliseconds)
-                    if (textState != shizukuAuthKey) {
-                        actions.setShizukuAuthKey(textState)
-                    }
+                LaunchedEffect(textFieldState) {
+                    // Run every time text change
+                    snapshotFlow { textFieldState.text.toString() }
+                        // Cancels the previous block and restarts when updating too quickly.
+                        .collectLatest { currentText ->
+                            delay(100.milliseconds)
+                            if (currentText != shizukuAuthKey) {
+                                actions.setShizukuAuthKey(currentText)
+                            }
+                        }
                 }
 
-                OutlinedTextField(
-                    value    = textState,
-                    onValueChange = { textState = it },
-                    label    = { Text(stringResource(R.string.settings_shizuku_auth_key)) },
+                OutlinedSecureTextField(
+                    state = textFieldState,
+                    label = { Text(stringResource(R.string.settings_shizuku_auth_key)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
                         .onFocusChanged { isFocused = it.isFocused },
-                    singleLine = true,
-                    isError = textState.isBlank(),
-                    visualTransformation = if (isFocused) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, keyboardType = KeyboardType.Password, showKeyboardOnFocus = true),
+                    isError = textFieldState.text.isBlank(),
+                    textObfuscationMode = if (isFocused) { TextObfuscationMode.Visible  } else { TextObfuscationMode.Hidden },
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Done,
+                        keyboardType = KeyboardType.Password,
+                        showKeyboardOnFocus = true
+                    ),
                     trailingIcon = {
                         Icon(
                             imageVector = Icons.Default.Key,
@@ -502,10 +506,11 @@ private fun SecuritySection(preferences: AppPreferences, updateTrigger: Int, act
                     }
                 )
 
-                if (textState.trim().isEmpty()) {
+                if (textFieldState.text.trim().isEmpty()) {
                     WarningCard(
                         modifier = Modifier.padding(horizontal = 12.dp),
-                        message = stringResource(R.string.recording_shizuku_auth_key_missing))
+                        message = stringResource(R.string.recording_shizuku_auth_key_missing)
+                    )
                 }
 
                 ToggleListItem(
@@ -640,7 +645,7 @@ private fun RecordingSection(
             modifier = Modifier
                 .clickable { onSelectFolder() }
                 .semantics(mergeDescendants = true) {},
-            headlineContent = { Text(stringResource(R.string.settings_recording_folder_label)) },
+            content = { Text(stringResource(R.string.settings_recording_folder_label)) },
             supportingContent = {
                 Text(
                     text = recordingFolderLabel ?: stringResource(R.string.settings_tap_to_select_folder),
@@ -660,7 +665,7 @@ private fun RecordingSection(
             modifier = Modifier
                 .clickable { showFileNameFormatDialog = true }
                 .semantics(mergeDescendants = true) {},
-            headlineContent = { Text(stringResource(R.string.settings_file_name_template)) },
+            content = { Text(stringResource(R.string.settings_file_name_template)) },
             supportingContent = {
                 Text(
                     text = fileNameFormat,

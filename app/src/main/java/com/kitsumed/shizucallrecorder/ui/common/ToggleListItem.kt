@@ -54,9 +54,6 @@ fun ToggleListItem(
                 role = Role.Switch,
                 onValueChange = { onCheckedChange(it) }
             ),
-        headlineContent = {
-            Text(label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha))
-        },
         supportingContent = if (description != null) {
             { Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)) }
         } else null,
@@ -68,7 +65,9 @@ fun ToggleListItem(
             )
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-    )
+    ) {
+        Text(label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha))
+    }
 }
 
 @Preview(showBackground = true)
