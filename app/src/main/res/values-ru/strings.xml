@@ -33,7 +33,7 @@
     <string name="permission_battery_label">Оптимизация батареи</string>
     <string name="permission_battery_description">Сохраняет активность приложения, когда это необходимо, и даёт возможность преодолеть возможные ограничения запуска в фоновом режиме.</string>
     <string name="permission_storage_description">Выбор куда записи будут сохраняться.</string>
-    <string name="permission_shizuku_description">Требуется, чтобы начать запись звука(ShellService) с помощью scrcpy.</string>
+    <string name="permission_shizuku_description">Требуется для запуска записи аудио через ShellService.</string>
     <string name="permission_shizuku_not_running">Не запущено</string>
     <string name="permission_shizuku_open">Открыть Shizuku</string>
     <string name="settings_section_recording">Запись</string>
@@ -157,7 +157,7 @@
     <string name="call_detection_mode_phonestate_limited_support">Этот метод определения входящих вызовов ненадёжен. При получении обновлений о состоянии телефона мы получаем устаревшее значение, а логика определения входящих вызовов подвержена состояниям гонки. Кроме того, мы не можем отличить звонки оператора связи от звонков сторонних абонентов. Однако это ограничение можно обойти, игнорируя анонимные вызовы.</string>
     <string name="call_detection_mode_incallservice_description">Используйте современный API InCallService. Этот режим более эффективен и обеспечивает более точное распознавание с большим количеством данных.</string>
     <string name="settings_record_third_party_calls">Записывать сторонние приложения</string>&gt;
-    <string name="settings_record_third_party_calls_description">Запись звонков от сторонних абонентов, интегрированных с телекоммуникационной системой Android. Может приводить к беззвучной или односторонней записи.</string>
+    <string name="settings_record_third_party_calls_description">Записывать звонки из сторонних приложений. Запись может оказаться без звука или односторонней.</string>
     <string name="placeholder_date_year_desc">Текущий год (например, 2026)</string>
     <string name="placeholder_date_month_desc">Текущий месяц с ведущими нулями (01-12)</string>
     <string name="placeholder_date_day_desc">Текущий день месяца с ведущими нулями (01-31)</string>
@@ -187,4 +187,23 @@
     <string name="settings_overlay_subtitle">Показывает плавающую кнопку поверх других приложений с быстрыми действиями для управления записью.</string>
     <string name="a11y_overlay_drag_handle">Перетащить кнопку, удерживайте и перемешайте плавающую кнопку</string>
     <string name="a11y_contact_photo">Фото %1$s</string>
+    <string name="permission_notification_listener_label">Доступ к уведомлениям</string>
+    <string name="permission_notification_listener_description">Требуется для обнаружения вызовов путём отслеживания отправленных уведомлений.</string>
+    <string name="call_detection_mode_notification_listener_description">Обнаружение вызовов на основе уведомлений, отправленных приложениями. Полная поддержка шаблона CallStyle и универсальное определение(по мере возможности). Поддержка конкретных приложений отсутствует.</string>
+    <string name="call_detection_mode_notification_listener_limited_support">Работает со всеми приложениями, использующими уведомления Android CallStyle. Для известных контактов всегда будет использоваться их основной номер телефона. Имя пакета будет корректным для сторонних приложений, которые самостоятельно управляют звонками, в остальных случаях будет указано приложение для звонков по умолчанию. Включает универсальное определение(по возможности) для сторонних приложений, не использующих CallStyle.</string>
+    <string name="placeholder_sim_slot_index_desc">Индекс слота SIM-карты вызова (1, 2). -1, если неизвестен.</string>
+    <string name="settings_audio_allow_playback_api">Разрешить захват с помощью Playback API</string>
+    <string name="settings_audio_allow_playback_api_desc">При обнаружении VoIP или вызовов по Wi-Fi переопределяет выбранные источники исходящего и входящего каналов на захват воспроизводимого аудио или любой другой аналогичный источник, чтобы попытаться записать звук.</string>
+    <string name="settings_audio_channel_split">Разделять аудио исходящего и входящего канала</string>
+    <string name="settings_audio_channel_split_desc">Разделять исходящее аудио на левый канал, а входящее на правый.</string>
+    <string name="audio_source_voice_recognition_description">Источник звука микрофона, настроенный для распознавания речи.</string>
+    <string name="audio_source_remote_submix_description">Записывает звук точно так, как он поступает на динамики. Устройство перестанет воспроизводить звук.</string>
+    <string name="audio_source_uplink_downlink_description">Записывать обе стороны телефонного разговора(смешивать входящий и исходящий канал) без гудков.</string>
+    <string name="audio_source_mic_voice_communication_downlink_description">Записывать обе стороны телефонного разговора(смешивать микрофон с эхоподавлением и входящий канал) без гудков.</string>
+    <string name="audio_source_mic_voice_recognition_downlink_description">Записывать обе стороны телефонного разговора(смешивать микрофон для распознания речи и входящий канал) без гудков.</string>
+    <string name="recording_error_shell_service_dead">Не удалось запустить запись. Процесс ShellService был неактивен в момент вызова или произошел критический сбой во время его инициализации.</string>
+    <string name="recording_error_binder_call_failed">Не удалось начать запись. Ошибка при вызове binder-метода ShellService.</string>
+    <string name="recording_failure_capture_start_failed">Произошла ошибка при запуске захвата аудио.</string>
+    <string name="recording_failure_capture_read_failed">Произошла ошибка при чтении и обработке записанного аудио.</string>
+    <string name="recording_failure_capture_is_silent">Движок записи прервал работу, так как обнаружил тишину во всех источниках звука. Попробуйте другой источник звука или изменить настройки захвата. Если проблема не исчезнет, обратитесь к документации по устранению неполадок.</string>
 </resources>
