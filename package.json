@@ -39,5 +39,9 @@
     "embla-carousel-auto-scroll": "^8.6.0",
     "embla-carousel-vue": "^8.6.0",
     "vitepress": "^1.6.4"
+  },
+  "//": "Override vite to ^6.4.6 to get major CVE patches locally, hoping a VitePress 2.0 stable release happen before vite v6 get deprecated",
+  "overrides": {
+    "vite": "^6.4.6"
   }
 }
