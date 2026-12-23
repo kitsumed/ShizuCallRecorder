@@ -26,7 +26,7 @@ You can also use the following **mirrors**, however **take note that we do not c
   <a href="https://f-droid.org/packages/com.kitsumed.shizucallrecorder" target="_blank" rel="noopener noreferrer">
     <img src="/get-it-fdroid.svg" alt="Get it on F-Droid" style="height: 75px;">
   </a>
-  <a href="https://apt.izzysoft.de/packages/com.kitsumed.shizucallrecorder" target="_blank" rel="noopener noreferrer">
+  <a href="https://apt.izzysoft.de/fdroid/index/apk/com.kitsumed.shizucallrecorder" target="_blank" rel="noopener noreferrer">
     <img src="/get-it-izzyondroid.svg" alt="Get it on IzzyOnDroid" style="height: 55px;">
   </a>
   <a href="https://sourceforge.net/projects/shizucallrecorder.mirror/" target="_blank" rel="noopener noreferrer">
