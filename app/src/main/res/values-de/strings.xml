@@ -112,7 +112,7 @@
     <string name="audio_source_voice_call_downlink_description">Zeichnet nur die Seite der anderen Person bei einem Telefonat auf (Downlink).</string>
     <string name="settings_debug_mode_description">Entwickleroptionen anzeigen, Log-Redaktion deaktivieren.</string>
     <string name="settings_debug_caller_number">Telefonnummer debuggen</string>
-    <string name="general_reset">zurücksetzten</string>
+    <string name="general_reset">Zurücksetzen</string>
     <string name="general_play">Abspielen</string>
     <string name="general_share">Teilen</string>
     <string name="general_delete">Löschen</string>
@@ -205,4 +205,5 @@
     <string name="recording_failure_capture_start_failed">Beim Starten der Audioaufnahme ist ein Fehler aufgetreten.</string>
     <string name="recording_failure_capture_read_failed">Beim Lesen und Verarbeiten des aufgenommenen Audios ist ein Fehler aufgetreten.</string>
     <string name="recording_failure_capture_is_silent">Die Aufzeichnungs-Engine hat die Aufnahme abgebrochen, da bei allen Audioquellen Stille erkannt wurde. Versuchen Sie es mit einer anderen Audioquelle oder anderen Aufnahmeeinstellungen. Wenn das Problem weiterhin besteht, lesen Sie die Dokumentation zur Fehlerbehebung.</string>
+    <string name="placeholder_sim_slot_index_desc">Der SIM-Steckplatzindex des Anrufs (1, 2). -1, wenn unbekannt.</string>
 </resources>

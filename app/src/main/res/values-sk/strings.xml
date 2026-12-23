@@ -63,7 +63,7 @@
     <string name="permission_battery_label">Optimalizácia batérie</string>
     <string name="permission_battery_description">Udržiava aplikáciu aktívnu, keď je to potrebné, a umožňuje obísť prípadné obmedzenia spúšťania na pozadí.</string>
     <string name="permission_storage_description">Vyberte miesto, kam sa budú nahrávky ukladať.</string>
-    <string name="permission_shizuku_description">Je potrebné spustiť nahrávanie zvuku (ShellService) pomocou programu scrcpy.</string>
+    <string name="permission_shizuku_description">Je potrebné spustiť nahrávanie zvuku pomocou našej služby ShellService.</string>
     <string name="permission_shizuku_not_running">Nefunguje</string>
     <string name="permission_shizuku_open">Otvoriť aplikáciu Shizuku</string>
     <string name="settings_section_about">O aplikácii</string>

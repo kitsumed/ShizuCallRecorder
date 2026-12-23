@@ -80,7 +80,7 @@
     <string name="permission_shizuku_not_running">실행 중 아님</string>
     <string name="permission_shizuku_open">Shizuku 열기</string>
     <string name="permission_storage_description">녹음이 저장될 위치를 선택합니다.</string>
-    <string name="permission_shizuku_description">scrcpy로 음성 녹음(ShellService)을 실행하는 데 필요합니다.</string>
+    <string name="permission_shizuku_description">자체 ShellService로 음성 녹음을 실행하는 데 필요합니다.</string>
     <string name="settings_shizuku_start_on_record">녹음 중일 때만 시작</string>
     <string name="settings_shizuku_start_on_record_desc">녹음 버튼을 누르거나 자동 녹음 규칙과 일치할 때에만 Shizuku를 시작합니다</string>
     <string name="settings_shizuku_keep_alive">Shizuku 활성 유지</string>
