@@ -35,7 +35,7 @@ The first **non-root FOSS call recorder app for Android 11+**! ShizuCallRecorder
 ## Requirements
 - **Android 11** or more recent.
     - **Look at the *Android Tested Versions* table** for more informations on limitations.
-- Shizuku (we recommend [thedjchi fork](https://github.com/thedjchi/Shizuku)) (currently looking for a new fork, [help us](https://github.com/kitsumed/ShizuCallRecorder/issues/155#issuecomment-6906024760)!)
+- Shizuku (we recommend [Porter](https://github.com/d4rken-org/porter), an actively maintained fork)
 
 <details>
 <summary><b>Android Tested Versions</b></summary>
