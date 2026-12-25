@@ -23,6 +23,7 @@ import com.kitsumed.shizucallrecorder.data.AppPreferences
 import com.kitsumed.shizucallrecorder.data.call.CallDirection
 import com.kitsumed.shizucallrecorder.data.call.RawCallData
 import com.kitsumed.shizucallrecorder.services.RecordingDecisionEngine
+import com.kitsumed.shizucallrecorder.system.audio.AudioModeResolver
 import com.kitsumed.shizucallrecorder.system.telephony.TelephonyStateResolver
 import com.kitsumed.shizucallrecorder.utils.AppLogger
 import com.kitsumed.shizucallrecorder.utils.PhoneNumberManager
@@ -54,6 +55,7 @@ import kotlinx.coroutines.launch
 class InCallService : InCallService() {
 
     private lateinit var appPreferences: AppPreferences
+    private lateinit var audioModeResolver: AudioModeResolver
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     /** Reference to the currently tracked call. This implementation is designed to track only one call at a time. */
@@ -74,6 +76,7 @@ class InCallService : InCallService() {
     override fun onCreate() {
         super.onCreate()
         appPreferences = AppPreferences(this)
+        audioModeResolver = AudioModeResolver(this)
     }
 
     override fun onDestroy() {
@@ -169,18 +172,18 @@ class InCallService : InCallService() {
             val isWifiCall = details.hasProperty(Call.Details.PROPERTY_WIFI)
             val currentSimSlot = TelephonyStateResolver.getSubscriptionSimSlotIndex(getCallSubscriptionInfo(call)) // Will only be valid for carriers call
             AppLogger.d("Primary call details - isSelfManaged: $isSelfManaged, isVoip: $isVoip, isWifiCall: $isWifiCall, simSlotIndex: $currentSimSlot")
-
-
-            val rawCallData = RawCallData(
-                rawPhoneNumber = PhoneNumberManager.normalisePhoneNumber(rawNumber.orEmpty()),
-                direction = direction,
-                osProvidedCallerName = osCallerName,
-                simSlotIndex = currentSimSlot,
-                packageName = packageName,
-                isCallAudioVoIpBased = isVoip || isWifiCall, // Wi-Fi call also uses the same audio logic as VoIP. issue #136
-            )
-
             serviceScope.launch {
+                val rawCallData = RawCallData(
+                    rawPhoneNumber = PhoneNumberManager.normalisePhoneNumber(rawNumber.orEmpty()),
+                    direction = direction,
+                    osProvidedCallerName = osCallerName,
+                    simSlotIndex = currentSimSlot,
+                    packageName = packageName,
+                    // Wi-Fi call may use the same audio logic as VoIP on certain device/telecom carriers so we confirm with the audio mode. issue #136 & #183
+                    // VoIP audio mode check introduce some MS delay so if we know the call itself reports as VoIP we skip the check
+                    isCallAudioVoIpBased = isVoip || (isWifiCall && audioModeResolver.isVoipAudioModeWithRetry()),
+                )
+
                 val intentSentSuccessfully = RecordingDecisionEngine.getInstance(this@InCallService).executeDecisionPipeline(rawCallData)
 
                 // If the Intent IPC pipeline fails structurally (e.g. FGS launching exception), reset flag to allow retries
