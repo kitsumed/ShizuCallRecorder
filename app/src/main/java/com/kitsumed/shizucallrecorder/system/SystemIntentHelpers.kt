@@ -12,6 +12,10 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.storage.StorageManager
+import android.provider.DocumentsContract
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
@@ -19,6 +23,7 @@ import com.kitsumed.shizucallrecorder.AppUrls
 import com.kitsumed.shizucallrecorder.BuildConfig
 import com.kitsumed.shizucallrecorder.integrations.shizuku.ShizukuConnectionManager
 import com.kitsumed.shizucallrecorder.utils.AppLogger
+import java.io.File
 /**
  * A folder-picker that asks for long-term read and write access to the chosen folder.
  *
@@ -28,13 +33,31 @@ import com.kitsumed.shizucallrecorder.utils.AppLogger
  */
 class PersistentFolderPickerContract : ActivityResultContracts.OpenDocumentTree() {
     override fun createIntent(context: Context, input: Uri?): Intent {
-        return super.createIntent(context, input).apply {
+        val initialUri = input ?: resolveDefaultInitialUri(context)
+        return super.createIntent(context, initialUri).apply {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             // Makes the access survive app restarts and reboots.
             addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
             addFlags(Intent.FLAG_GRANT_PREFIX_URI_PERMISSION)
         }
+    }
+
+    private fun resolveDefaultInitialUri(context: Context): Uri {
+        val docId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val primaryDir = context.getSystemService(StorageManager::class.java)
+                ?.primaryStorageVolume
+                ?.directory
+            val recordingsDir = primaryDir?.let { File(it, Environment.DIRECTORY_RECORDINGS) }
+            if (recordingsDir != null && recordingsDir.exists() && recordingsDir.isDirectory) {
+                "primary:${Environment.DIRECTORY_RECORDINGS}"
+            } else {
+                "primary:"
+            }
+        } else {
+            "primary:"
+        }
+        return DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", docId)
     }
 }
 

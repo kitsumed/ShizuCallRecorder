@@ -136,7 +136,7 @@ fun SettingsScreen(
         updateTrigger = updateTrigger,
         actions = viewModel,
         contactPickerState = contactPickerState,
-        onSelectFolder = { folderPickerLauncher.launch(null) },
+        onSelectFolder = { folderPickerLauncher.launch(viewModel.preferences.getRecordingFolderUri()) },
         onOpenContactsIncoming = { contactPickerViewModel.openContactPicker(ContactPickerType.INCOMING) },
         onOpenContactsOutgoing = { contactPickerViewModel.openContactPicker(ContactPickerType.OUTGOING) },
         onConfirmContacts = { lookupIDs ->
