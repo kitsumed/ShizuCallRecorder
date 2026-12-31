@@ -61,6 +61,6 @@ Call recording application containing **~86–90% of ShizuCallRecorder source co
   - While waiting for GitHub to process our request, the maintainer pushed a commit adding a minimal text mention of the GPL, while still omitting our copyright notices and attempting to license new code under MIT. This violates the GPL-3.0 requirement that derivative works remain licensed as a whole under the GPL.
 - **Proof:**
   - <a href="https://web.archive.org/web/20261128005446/https://github.com/arpanjot-coding/AVault/tree/aceef7bddd8e6189a6650c273ef928e758d344bb" rel="nofollow noopener noreferrer" target="_blank">Archived GitHub Repo</a>
-  - *We are still waiting for GitHub final decision on the DMCA takedown. They publish censored versions of them publicly.*
+  - <a href="https://github.com/github/dmca/blob/master/2026/12/2026-12-23-shizucallrecorder.md" target="_blank" rel="nofollow noopener noreferrer">GitHub DMCA follow-up takedown notice</a> (the original repository and author account were deleted during the initial takedown, preventing GitHub from acting)
 
 </details>
