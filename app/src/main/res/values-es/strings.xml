@@ -35,7 +35,7 @@
     <string name="permission_battery_label">Optimización de la batería</string>
     <string name="permission_battery_description">Mantiene la aplicación activa cuando es necesario y permite evitar posibles limitaciones de inicio en segundo plano.</string>
     <string name="permission_storage_description">Selecciona dónde se guardarán las grabaciones.</string>
-    <string name="permission_shizuku_description">Necesario para iniciar la grabación de audio (ShellService) con scrcpy.</string>
+    <string name="permission_shizuku_description">Necesario para iniciar la grabación de audio con nuestro ShellService.</string>
     <string name="permission_shizuku_not_running">No se está ejecutando</string>
     <string name="permission_shizuku_open">Abrir Shizuku</string>
     <string name="settings_section_about">Acerca de</string>
